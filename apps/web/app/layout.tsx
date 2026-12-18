@@ -4,7 +4,8 @@ import { getLocale } from "next-intl/server";
 import { ClientMessages } from "../components/client-messages";
 import { Inter, Noto_Sans_Devanagari, Plus_Jakarta_Sans } from "next/font/google";
 import { THEME_COOKIE, parseTheme } from "../lib/preferences";
-import { themeCss } from "../lib/theme/tokens";
+import { themeCss, LIGHT, DARK } from "../lib/theme/tokens";
+import { brandTokens } from "../lib/theme/brand";
 import "./globals.css";
 import { NonceStyle } from "../components/nonce-style";
 
@@ -37,11 +38,22 @@ export const metadata = {
   },
   appleWebApp: { capable: true, title: "OpenGMB" },
 };
-export const viewport = { themeColor: "#c2410c" };
+export const viewport = { themeColor: "#2781f6" };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await getLocale();
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+  const appBrand = brandTokens({
+  primaryColor:
+    process.env.APP_BRAND_PRIMARY_COLOR?.trim() || "#2781f6",
+  accentColor:
+    process.env.APP_BRAND_ACCENT_COLOR?.trim() || "#2781f6",
+});
+
+const appThemeCss = themeCss(
+  { ...LIGHT, ...appBrand?.light },
+  { ...DARK, ...appBrand?.dark }
+);
   return (
     <html
       lang={locale}
@@ -50,7 +62,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     >
       <head>
         {/* Token values; trusted constant from lib/theme/tokens.ts. */}
-        <NonceStyle css={themeCss()} />
+        <NonceStyle css={appThemeCss} />
       </head>
       <body>
         <ClientMessages set="root">{children}</ClientMessages>
