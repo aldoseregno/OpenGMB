@@ -1,18 +1,42 @@
+
 import type { ComponentProps } from "react";
 import { Card } from "./ui";
 import { NonceStyle } from "./nonce-style";
-import { currentHostBrand } from "../lib/host-branding";
+import {
+  currentHostBrand,
+  currentIsMainHost,
+} from "../lib/host-branding";
 
-/**
- * Card for the signed-out pages. On an agency's own address it carries the agency's name, logo and
- * colours; on the main host it is the plain Card. A caller's own `brand` (the invitation's) is used on the main host.
- */
-export async function AuthCard(props: ComponentProps<typeof Card>) {
+export async function AuthCard(
+  props: ComponentProps<typeof Card>
+) {
   const host = await currentHostBrand();
+  const mainHost = await currentIsMainHost();
+
+  const name =
+    process.env.APP_BRAND_NAME?.trim() || "FlowPilot";
+
+  const defaultBrand = {
+    name,
+    subline:
+      process.env.APP_BRAND_SUBLINE?.trim() || "by Honeysoup",
+    mark: name.charAt(0).toUpperCase(),
+    logoUrl:
+      process.env.APP_BRAND_LOGO_URL?.trim() ||
+      "/flowpilot-logo.svg",
+  };
+
   return (
     <>
       {host?.css ? <NonceStyle css={host.css} /> : null}
-      <Card {...props} brand={host?.brand ?? props.brand} />
+      <Card
+        {...props}
+        brand={
+          host?.brand ??
+          props.brand ??
+          (mainHost ? defaultBrand : undefined)
+        }
+      />
     </>
   );
 }
